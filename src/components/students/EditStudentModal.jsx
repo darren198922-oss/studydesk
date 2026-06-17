@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
 import { X, Archive } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { base44 } from '@/api/base44Client';
 import { updateStudent, archiveStudent } from '@/api/studydeskSupabase';
 
-export default function EditStudentModal({ open, onClose, student, onSaved, onArchived, useSupabase = false }) {
+export default function EditStudentModal({ open, onClose, student, onSaved, onArchived }) {
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -41,11 +40,7 @@ export default function EditStudentModal({ open, onClose, student, onSaved, onAr
     };
 
     try {
-      if (useSupabase) {
-        await updateStudent(student.id, payload);
-      } else {
-        await base44.entities.Student.update(student.id, payload);
-      }
+      await updateStudent(student.id, payload);
       onSaved();
       onClose();
     } catch (err) {
@@ -59,11 +54,7 @@ export default function EditStudentModal({ open, onClose, student, onSaved, onAr
     setArchiving(true);
     setError('');
     try {
-      if (useSupabase) {
-        await archiveStudent(student.id);
-      } else {
-        await base44.entities.Student.update(student.id, { status: 'archived' });
-      }
+      await archiveStudent(student.id);
       onArchived();
       onClose();
     } catch (err) {

@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { base44 } from '@/api/base44Client';
 import { createStudent } from '@/api/studydeskSupabase';
 
 const avatarColors = ['sage', 'amber', 'rose', 'sky', 'violet', 'teal', 'orange'];
 
-export default function AddStudentModal({ open, onClose, onCreated, useSupabase = false }) {
+export default function AddStudentModal({ open, onClose, onCreated }) {
   const [form, setForm] = useState({
     first_name: '',
     last_name: '',
@@ -35,9 +34,7 @@ export default function AddStudentModal({ open, onClose, onCreated, useSupabase 
     };
 
     try {
-      const student = useSupabase
-        ? await createStudent(payload)
-        : await base44.entities.Student.create(payload);
+      const student = await createStudent(payload);
       onCreated(student);
       handleClose();
     } catch (err) {

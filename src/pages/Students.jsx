@@ -262,7 +262,6 @@ export default function Students() {
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
         onCreated={() => loadStudents()}
-        useSupabase
       />
 
       <EditStudentModal
@@ -271,7 +270,6 @@ export default function Students() {
         student={editingStudent}
         onSaved={() => loadStudents()}
         onArchived={() => loadStudents()}
-        useSupabase
       />
     </AppShell>
   );

@@ -201,7 +201,6 @@ export default function Schedule() {
         onClose={() => setEditingSession(null)}
         session={editingSession}
         onSaved={load}
-        useSupabase
       />
     </AppShell>
   );

@@ -308,14 +308,12 @@ export default function StudentProfile() {
         student={student}
         onSaved={loadData}
         onArchived={() => navigate('/students')}
-        useSupabase
       />
       <EditSessionModal
         open={!!editingSession}
         onClose={() => setEditingSession(null)}
         session={editingSession}
         onSaved={loadData}
-        useSupabase
       />
     </AppShell>
   );

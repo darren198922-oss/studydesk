@@ -1,13 +1,12 @@
 import { useState, useEffect } from 'react';
 import { X, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { base44 } from '@/api/base44Client';
 import { updateSession } from '@/api/studydeskSupabase';
 
 const attendanceOptions = ['attended', 'missed', 'cancelled'];
 const confidenceOptions = ['low', 'growing', 'solid', 'strong'];
 
-export default function EditSessionModal({ open, onClose, session, onSaved, useSupabase = false }) {
+export default function EditSessionModal({ open, onClose, session, onSaved }) {
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -43,11 +42,7 @@ export default function EditSessionModal({ open, onClose, session, onSaved, useS
     };
 
     try {
-      if (useSupabase) {
-        await updateSession(session.id, payload);
-      } else {
-        await base44.entities.TutorSession.update(session.id, payload);
-      }
+      await updateSession(session.id, payload);
       onSaved();
       onClose();
     } catch (err) {

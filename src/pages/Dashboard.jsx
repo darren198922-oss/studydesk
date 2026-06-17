@@ -266,7 +266,6 @@ export default function Dashboard() {
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
         onCreated={() => loadData()}
-        useSupabase
       />
     </AppShell>
   );
