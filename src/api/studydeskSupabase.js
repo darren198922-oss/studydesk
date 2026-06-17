@@ -168,9 +168,10 @@ export async function getSessionsForStudent(studentId) {
 export async function createSession(payload) {
   const client = assertSupabase();
   const userId = await getAuthenticatedUserId();
+  const { id, user_id, created_at, updated_at, ...fields } = payload ?? {};
   const { data, error } = await client
     .from(SESSIONS_TABLE)
-    .insert({ ...payload, user_id: userId })
+    .insert({ ...fields, user_id: userId })
     .select()
     .single();
 

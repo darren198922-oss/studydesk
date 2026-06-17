@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, Share2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AppShell from '@/components/layout/AppShell';
 import StudentAvatar from '@/components/ui/StudentAvatar';
-import { base44 } from '@/api/base44Client';
+import { getActiveStudents, createSession } from '@/api/studydeskSupabase';
+import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 
 const confidenceLevels = [
   { value: 'low', label: 'Low', desc: 'Struggling' },
@@ -23,9 +24,12 @@ export default function LogSession() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const preselectedId = searchParams.get('student');
+  const { isConfigured, user, loading: authLoading } = useSupabaseAuth();
 
   const [students, setStudents] = useState([]);
   const [loadingStudents, setLoadingStudents] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [form, setForm] = useState({
     student_id: preselectedId || '',
     lesson_notes: '',
@@ -41,35 +45,78 @@ export default function LogSession() {
   const [showSummary, setShowSummary] = useState(false);
   const [copyState, setCopyState] = useState('idle');
 
-  useEffect(() => {
-    base44.entities.Student.filter({ status: 'active' }, 'display_name').then(data => {
-      setStudents(data);
+  const canUseSupabase = isConfigured && !!user;
+
+  const loadStudents = useCallback(async () => {
+    if (!isConfigured || !user) {
+      setStudents([]);
       setLoadingStudents(false);
-    });
-  }, []);
+      return;
+    }
+
+    setLoadingStudents(true);
+    setLoadError('');
+    try {
+      const data = await getActiveStudents();
+      setStudents(data);
+      if (preselectedId) {
+        const match = data.find(s => s.id === preselectedId);
+        setForm(f => ({
+          ...f,
+          student_id: match ? preselectedId : (f.student_id === preselectedId ? '' : f.student_id),
+        }));
+      }
+    } catch (error) {
+      setStudents([]);
+      setLoadError(error.message || 'Could not load students.');
+    } finally {
+      setLoadingStudents(false);
+    }
+  }, [isConfigured, user, preselectedId]);
+
+  useEffect(() => {
+    if (authLoading) return;
+    loadStudents();
+  }, [authLoading, loadStudents]);
+
+  useEffect(() => {
+    if (!user && !authLoading) {
+      setStudents([]);
+      setForm(f => ({ ...f, student_id: '' }));
+      setLoadError('');
+      setSaveError('');
+    }
+  }, [user, authLoading]);
 
   const selectedStudent = students.find(s => s.id === form.student_id);
 
   async function saveSession() {
-    if (!form.student_id) return;
+    if (!form.student_id || !canUseSupabase) return;
     setSaving(true);
-    await base44.entities.TutorSession.create({
-      student_id: form.student_id,
-      student_name: selectedStudent?.display_name || '',
-      session_date: new Date().toISOString(),
-      subject: selectedStudent?.subject || '',
-      lesson_notes: form.lesson_notes,
-      homework_set: form.homework_set,
-      confidence: form.confidence || undefined,
-      attendance_status: form.attendance_status,
-      progress_note: form.progress_note,
-      next_steps: form.next_steps,
-      private_note: form.private_note,
-      status: 'completed',
-    });
-    setSaving(false);
-    setSaved(true);
-    setTimeout(() => navigate('/'), 1200);
+    setSaveError('');
+    try {
+      await createSession({
+        student_id: form.student_id,
+        student_name: selectedStudent?.display_name || '',
+        session_date: new Date().toISOString(),
+        subject: selectedStudent?.subject || '',
+        lesson_notes: form.lesson_notes,
+        homework_set: form.homework_set,
+        confidence: form.confidence || null,
+        attendance_status: form.attendance_status,
+        progress_note: form.progress_note,
+        next_steps: form.next_steps,
+        private_note: form.private_note,
+        status: 'completed',
+      });
+      setSaved(true);
+      setTimeout(() => navigate(`/students/${form.student_id}`), 1200);
+    } catch (error) {
+      setSaveError(error.message || 'Could not save session. Please try again.');
+      setSaved(false);
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleSave() {
@@ -92,13 +139,47 @@ export default function LogSession() {
       </div>
 
       <div className="px-6 md:px-8 py-7 max-w-2xl">
+        {!authLoading && (!isConfigured || !user) && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+            <p className="text-sm text-amber-900 font-inter">
+              {!isConfigured
+                ? 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your local .env file.'
+                : (
+                  <>
+                    StudyDesk migration test: sign in on{' '}
+                    <Link to="/dev/supabase-auth" className="underline font-medium">
+                      /dev/supabase-auth
+                    </Link>{' '}
+                    first.
+                  </>
+                )}
+            </p>
+          </div>
+        )}
+
+        {loadError && (
+          <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-4 mb-6">
+            <p className="text-sm text-destructive font-inter">{loadError}</p>
+          </div>
+        )}
+
+        {saveError && (
+          <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-4 mb-6">
+            <p className="text-sm text-destructive font-inter">{saveError}</p>
+          </div>
+        )}
+
         <div className="space-y-5">
 
           {/* Student selector */}
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground font-inter mb-2">Student</p>
             <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl overflow-hidden shadow-sm">
-              {loadingStudents ? (
+              {!canUseSupabase ? (
+                <div className="px-4 py-5 text-center">
+                  <p className="text-sm text-muted-foreground font-inter">Sign in to select a student.</p>
+                </div>
+              ) : loadingStudents || authLoading ? (
                 <div className="flex justify-center py-6">
                   <div className="w-4 h-4 border-2 border-border border-t-primary rounded-full animate-spin" />
                 </div>
@@ -141,7 +222,7 @@ export default function LogSession() {
             </div>
           </div>
 
-          {form.student_id && (
+          {form.student_id && canUseSupabase && (
             <>
               {/* Attendance */}
               <div>
@@ -254,7 +335,7 @@ export default function LogSession() {
               )}
 
               <p className="text-center text-xs text-muted-foreground font-inter">
-                Notes are saved to your TutorTrack account only.
+                Notes are saved to your StudyDesk account only.
               </p>
 
               {/* Actions */}
@@ -335,7 +416,7 @@ export default function LogSession() {
                   </div>
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground font-inter mt-4 italic">This summary is based on your notes. TutorTrack is a tutor admin support tool only.</p>
+              <p className="text-[10px] text-muted-foreground font-inter mt-4 italic">This summary is based on your notes. StudyDesk is a tutor admin support tool only.</p>
               <div className="mt-4 pt-4 border-t border-border flex gap-3">
                 <button
                   className={`flex-1 py-3 rounded-xl text-sm font-semibold font-inter transition-colors ${
