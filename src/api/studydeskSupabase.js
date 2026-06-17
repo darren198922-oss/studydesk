@@ -31,6 +31,19 @@ function studentWritableFields(payload) {
   return fields;
 }
 
+function sessionWritableFields(payload) {
+  const {
+    id,
+    user_id,
+    created_at,
+    updated_at,
+    student_id,
+    student_name,
+    ...fields
+  } = payload ?? {};
+  return fields;
+}
+
 export async function getActiveStudents() {
   const client = assertSupabase();
   const { data, error } = await client
@@ -169,7 +182,7 @@ export async function updateSession(id, payload) {
   const client = assertSupabase();
   const { data, error } = await client
     .from(SESSIONS_TABLE)
-    .update(payload)
+    .update(sessionWritableFields(payload))
     .eq('id', id)
     .select()
     .single();

@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import { X, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
+import { updateSession } from '@/api/studydeskSupabase';
 
 const attendanceOptions = ['attended', 'missed', 'cancelled'];
 const confidenceOptions = ['low', 'growing', 'solid', 'strong'];
 
-export default function EditSessionModal({ open, onClose, session, onSaved }) {
+export default function EditSessionModal({ open, onClose, session, onSaved, useSupabase = false }) {
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -35,14 +36,25 @@ export default function EditSessionModal({ open, onClose, session, onSaved }) {
     if (!form.session_date) { setError('Session date is required.'); return; }
     setSaving(true);
     setError('');
-    await base44.entities.TutorSession.update(session.id, {
+    const payload = {
       ...form,
       session_date: new Date(form.session_date).toISOString(),
       confidence: form.confidence || null,
-    });
-    setSaving(false);
-    onSaved();
-    onClose();
+    };
+
+    try {
+      if (useSupabase) {
+        await updateSession(session.id, payload);
+      } else {
+        await base44.entities.TutorSession.update(session.id, payload);
+      }
+      onSaved();
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Could not save changes. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   function handleClose() {

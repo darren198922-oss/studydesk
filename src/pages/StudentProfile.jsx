@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { ArrowLeft, AlertCircle, ChevronDown, ChevronUp, Pencil } from 'lucide-react';
@@ -8,37 +8,67 @@ import StudentAvatar from '@/components/ui/StudentAvatar';
 import ConfidenceBadge from '@/components/ui/ConfidenceBadge';
 import EditStudentModal from '@/components/students/EditStudentModal';
 import EditSessionModal from '@/components/sessions/EditSessionModal';
-import { base44 } from '@/api/base44Client';
+import { getStudentById, getSessionsForStudent } from '@/api/studydeskSupabase';
+import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 
 const tabs = ['Sessions', 'Notes'];
 
 export default function StudentProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { isConfigured, user, loading: authLoading } = useSupabaseAuth();
   const [student, setStudent] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [activeTab, setActiveTab] = useState('Sessions');
   const [expandedSession, setExpandedSession] = useState(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingSession, setEditingSession] = useState(null);
 
-  useEffect(() => {
-    loadData();
-  }, [id]);
+  const loadData = useCallback(async () => {
+    if (!isConfigured || !user || !id) {
+      setStudent(null);
+      setSessions([]);
+      setLoading(false);
+      return;
+    }
 
-  async function loadData() {
     setLoading(true);
-    const [students, allSessions] = await Promise.all([
-      base44.entities.Student.filter({ id }),
-      base44.entities.TutorSession.filter({ student_id: id }, '-session_date'),
-    ]);
-    setStudent(students[0] || null);
-    setSessions(allSessions);
-    setLoading(false);
-  }
+    setLoadError('');
+    try {
+      const [studentData, sessionsData] = await Promise.all([
+        getStudentById(id),
+        getSessionsForStudent(id),
+      ]);
+      setStudent(studentData);
+      setSessions(studentData ? sessionsData : []);
+    } catch (error) {
+      setStudent(null);
+      setSessions([]);
+      setLoadError(error.message || 'Could not load student profile.');
+    } finally {
+      setLoading(false);
+    }
+  }, [isConfigured, user, id]);
 
-  if (loading) {
+  useEffect(() => {
+    if (authLoading) return;
+    loadData();
+  }, [authLoading, loadData]);
+
+  useEffect(() => {
+    if (!user && !authLoading) {
+      setStudent(null);
+      setSessions([]);
+      setExpandedSession(null);
+      setEditingSession(null);
+      setShowEditModal(false);
+      setLoadError('');
+    }
+  }, [user, authLoading]);
+
+  if (authLoading || loading) {
     return (
       <AppShell>
         <div className="flex justify-center pt-20">
@@ -48,12 +78,52 @@ export default function StudentProfile() {
     );
   }
 
+  if (!isConfigured || !user) {
+    return (
+      <AppShell>
+        <div className="px-6 md:px-8 pt-12 max-w-2xl">
+          <Link to="/students" className="inline-flex items-center gap-1.5 text-muted-foreground text-sm font-inter mb-6">
+            <ArrowLeft className="w-4 h-4" /> Students
+          </Link>
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+            <p className="text-sm text-amber-900 font-inter">
+              {!isConfigured
+                ? 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your local .env file.'
+                : (
+                  <>
+                    StudyDesk migration test: sign in on{' '}
+                    <Link to="/dev/supabase-auth" className="underline font-medium">
+                      /dev/supabase-auth
+                    </Link>{' '}
+                    first.
+                  </>
+                )}
+            </p>
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <AppShell>
+        <div className="px-6 md:px-8 pt-12 max-w-2xl text-center">
+          <p className="text-sm text-destructive font-inter">{loadError}</p>
+          <Link to="/students" className="text-primary text-sm font-inter mt-4 inline-block">← Back to students</Link>
+        </div>
+      </AppShell>
+    );
+  }
+
   if (!student) {
     return (
       <AppShell>
-        <div className="px-4 pt-12 text-center">
-          <p className="text-muted-foreground font-inter">Student not found</p>
-          <Link to="/students" className="text-primary text-sm font-inter mt-2 block">← Back to students</Link>
+        <div className="px-6 md:px-8 pt-12 max-w-2xl text-center">
+          <p className="text-muted-foreground font-inter">
+            Student not found, or you do not have access to this record.
+          </p>
+          <Link to="/students" className="text-primary text-sm font-inter mt-4 inline-block">← Back to students</Link>
         </div>
       </AppShell>
     );
@@ -238,12 +308,14 @@ export default function StudentProfile() {
         student={student}
         onSaved={loadData}
         onArchived={() => navigate('/students')}
+        useSupabase
       />
       <EditSessionModal
         open={!!editingSession}
         onClose={() => setEditingSession(null)}
         session={editingSession}
         onSaved={loadData}
+        useSupabase
       />
     </AppShell>
   );
