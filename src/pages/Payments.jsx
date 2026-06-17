@@ -14,9 +14,9 @@ export default function Payments() {
           <div className="h-0.5 bg-primary/30" />
           <div className="p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-primary font-inter mb-2">Early Access</p>
-            <p className="text-base font-lora font-semibold text-foreground mb-1.5">TutorTrack is currently free to use</p>
+            <p className="text-base font-lora font-semibold text-foreground mb-1.5">StudyDesk is currently free to use</p>
             <p className="text-sm text-muted-foreground font-inter leading-relaxed">
-              TutorTrack is in early access. Billing is not active and testers are not charged. You can use all features freely while testing.
+              StudyDesk is in early access. Billing is not active and you are not charged. All current features are free while early access continues.
             </p>
           </div>
         </div>
@@ -44,7 +44,7 @@ export default function Payments() {
             <PricingRow
               tier="Tutor Pro"
               price="£9 / month"
-              note="All features including parent summaries — planned"
+              note="Additional features — planned"
             />
           </div>
           <p className="text-xs text-muted-foreground font-inter mt-3">

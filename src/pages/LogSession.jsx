@@ -146,11 +146,11 @@ export default function LogSession() {
                 ? 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your local .env file.'
                 : (
                   <>
-                    StudyDesk migration test: sign in on{' '}
-                    <Link to="/dev/supabase-auth" className="underline font-medium">
-                      /dev/supabase-auth
+                    Sign in on{' '}
+                    <Link to="/signin" className="underline font-medium">
+                      /signin
                     </Link>{' '}
-                    first.
+                    to continue.
                   </>
                 )}
             </p>

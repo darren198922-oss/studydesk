@@ -111,7 +111,7 @@ export default function Students() {
         <div className="px-6 md:px-8 pt-4">
           <div className="max-w-4xl flex items-center justify-between gap-3 bg-secondary/50 border border-border rounded-xl px-4 py-2.5">
             <p className="text-xs text-muted-foreground font-inter truncate">
-              StudyDesk pilot · signed in as{' '}
+              Signed in as{' '}
               <span className="text-foreground font-medium">{user.email}</span>
             </p>
             <button
@@ -137,11 +137,11 @@ export default function Students() {
                 ? 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your local .env file.'
                 : (
                   <>
-                    Supabase migration test: sign in on{' '}
-                    <Link to="/dev/supabase-auth" className="underline font-medium">
-                      /dev/supabase-auth
+                    Sign in on{' '}
+                    <Link to="/signin" className="underline font-medium">
+                      /signin
                     </Link>{' '}
-                    first.
+                    to continue.
                   </>
                 )}
             </p>
@@ -254,7 +254,7 @@ export default function Students() {
 
         {/* Footer disclaimer */}
         <p className="text-xs text-muted-foreground font-inter mt-6 text-center">
-          TutorTrack is a tutor admin support tool. It does not replace safeguarding or professional responsibilities.
+          StudyDesk is a tutor admin support tool. It does not replace safeguarding or professional responsibilities.
         </p>
       </div>
 

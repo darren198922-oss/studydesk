@@ -1,5 +1,5 @@
 /**
- * TutorTrack Supabase connection smoke test.
+ * StudyDesk Supabase connection smoke test.
  * Loads .env locally, uses anon key only — no service_role, no inserts, no key output.
  */
 import { readFileSync, existsSync } from 'node:fs';

@@ -13,23 +13,23 @@ export default function Terms() {
         <p className="text-sm text-muted-foreground font-inter mt-0.5">Last updated: June 2026</p>
       </div>
       <div className="px-6 md:px-8 py-8 max-w-2xl space-y-6">
-        <Section title="What TutorTrack provides">
-          <p>TutorTrack provides a digital tool for tutors to record session notes, student details, and simple admin records. It is a practical support tool only. It does not provide safeguarding advice, legal advice, educational assessment, or official academic records.</p>
+        <Section title="What StudyDesk provides">
+          <p>StudyDesk provides a digital tool for tutors to record session notes, student details, and simple admin records. It is a practical support tool only. It does not provide safeguarding advice, legal advice, educational assessment, or official academic records.</p>
         </Section>
         <Section title="Your responsibilities">
-          <p>You are responsible for the accuracy and appropriateness of the data you store. You are responsible for your own safeguarding, legal, and professional duties as a tutor. TutorTrack does not make any guarantees about student progress or educational outcomes.</p>
+          <p>You are responsible for the accuracy and appropriateness of the data you store. You are responsible for your own safeguarding, legal, and professional duties as a tutor. StudyDesk does not make any guarantees about student progress or educational outcomes.</p>
         </Section>
         <Section title="Acceptable use">
-          <p>TutorTrack is intended for use by independent tutors and small tutoring businesses. Do not store unnecessary sensitive personal data. Do not use TutorTrack to make or record professional safeguarding decisions.</p>
+          <p>StudyDesk is intended for use by independent tutors and small tutoring businesses. Do not store unnecessary sensitive personal data. Do not use StudyDesk to make or record professional safeguarding decisions.</p>
         </Section>
         <Section title="No guarantees">
-          <p>TutorTrack does not guarantee improvements in student grades, exam results, or educational outcomes. Records stored in TutorTrack do not constitute official educational or legal documents.</p>
+          <p>StudyDesk does not guarantee improvements in student grades, exam results, or educational outcomes. Records stored in StudyDesk do not constitute official educational or legal documents.</p>
         </Section>
         <Section title="Contact">
           <p>Questions or concerns: <a href="mailto:hello@nfdlogicsystems.co.uk" className="text-primary underline">hello@nfdlogicsystems.co.uk</a></p>
         </Section>
         <div className="text-xs text-muted-foreground font-inter pt-4 border-t border-border">
-          TutorTrack is a tutor admin support tool. It does not replace safeguarding, legal, or professional responsibilities.
+          StudyDesk is a tutor admin support tool. It does not replace safeguarding, legal, or professional responsibilities.
         </div>
       </div>
     </AppShell>

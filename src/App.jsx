@@ -16,6 +16,7 @@ import Settings from './pages/Settings';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import DevSupabaseAuth from './pages/DevSupabaseAuth';
+import SignIn from './pages/SignIn';
 import { Link } from 'react-router-dom';
 
 const StudyDeskAppGate = () => {
@@ -44,15 +45,23 @@ const StudyDeskAppGate = () => {
   if (!user) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-background p-6">
-        <div className="max-w-md rounded-xl border border-border bg-[hsl(38,22%,98%)] p-5 text-center">
-          <h1 className="text-lg font-lora font-semibold text-foreground mb-2">Sign in required</h1>
+        <div className="max-w-md rounded-xl border border-border bg-[hsl(38,22%,98%)] p-6 text-center">
+          <h1 className="text-lg font-lora font-semibold text-foreground mb-2">StudyDesk</h1>
           <p className="text-sm text-muted-foreground font-inter mb-4">
-            StudyDesk migration test: sign in on `/dev/supabase-auth` first.
+            Sign in to access your students, sessions, and records.
           </p>
+          <Link
+            to="/signin"
+            className="inline-block px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
+          >
+            Sign in
+          </Link>
           {import.meta.env.DEV ? (
-            <Link to="/dev/supabase-auth" className="text-sm text-primary font-semibold font-inter hover:underline">
-              Open Supabase auth test →
-            </Link>
+            <p className="mt-4 text-xs text-muted-foreground font-inter">
+              <Link to="/dev/supabase-auth" className="hover:text-foreground underline">
+                Developer auth test
+              </Link>
+            </p>
           ) : null}
         </div>
       </div>
@@ -80,6 +89,7 @@ function App() {
           {import.meta.env.DEV && (
             <Route path="/dev/supabase-auth" element={<DevSupabaseAuth />} />
           )}
+          <Route path="/signin" element={<SignIn />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/payments" element={<Payments />} />

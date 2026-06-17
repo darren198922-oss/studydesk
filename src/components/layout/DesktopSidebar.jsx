@@ -20,7 +20,7 @@ export default function DesktopSidebar() {
           <div className="w-7 h-7 bg-primary rounded-md flex items-center justify-center flex-shrink-0">
             <BookOpen className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
-          <h1 className="font-lora text-base font-semibold text-foreground tracking-tight">TutorTrack</h1>
+          <h1 className="font-lora text-base font-semibold text-foreground tracking-tight">StudyDesk</h1>
         </div>
         <p className="text-[11px] text-muted-foreground font-inter ml-9 leading-none">Tutor admin tool</p>
       </div>

@@ -8,11 +8,11 @@ const isConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 if (import.meta.env.DEV) {
   if (isConfigured) {
     console.info(
-      '[TutorTrack] Supabase client configured (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set).'
+      '[StudyDesk] Supabase client configured (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set).'
     );
   } else {
     console.warn(
-      '[TutorTrack] Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.'
+      '[StudyDesk] Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.'
     );
   }
 }
