@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
-import { createStudent } from '@/api/tutortrackSupabase';
+import { createStudent } from '@/api/studydeskSupabase';
 
 const TEST_STUDENT = {
-  first_name: 'Supabase',
+  first_name: 'StudyDesk',
   last_name: 'Test',
-  display_name: 'Supabase Test Student',
+  display_name: 'StudyDesk Test Student',
   status: 'active',
   notes: 'Created by /dev/supabase-auth for RLS validation. Safe to delete.',
 };
@@ -100,7 +100,7 @@ export default function DevSupabaseAuth() {
     setReadPending(true);
     setReadResult(null);
     const { data, error, status } = await supabase
-      .from('tutortrack_students')
+      .from('studydesk_students')
       .select('id, display_name, first_name, last_name, user_id')
       .limit(10);
 
@@ -257,7 +257,7 @@ export default function DevSupabaseAuth() {
                 disabled={readPending}
                 className="px-4 py-2 bg-secondary text-secondary-foreground rounded-xl text-sm font-inter disabled:opacity-50"
               >
-                {readPending ? 'Reading…' : 'Read tutortrack_students (max 10)'}
+                {readPending ? 'Reading…' : 'Read studydesk_students (max 10)'}
               </button>
 
               {readResult && (

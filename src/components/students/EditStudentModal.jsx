@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Archive } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
-import { updateStudent, archiveStudent } from '@/api/tutortrackSupabase';
+import { updateStudent, archiveStudent } from '@/api/studydeskSupabase';
 
 export default function EditStudentModal({ open, onClose, student, onSaved, onArchived, useSupabase = false }) {
   const [form, setForm] = useState({});

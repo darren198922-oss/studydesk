@@ -6,7 +6,7 @@ import AppShell from '@/components/layout/AppShell';
 import StudentAvatar from '@/components/ui/StudentAvatar';
 import AddStudentModal from '@/components/students/AddStudentModal';
 import EditStudentModal from '@/components/students/EditStudentModal';
-import { getStudents } from '@/api/tutortrackSupabase';
+import { getStudents } from '@/api/studydeskSupabase';
 import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 
 const statusFilters = ['active', 'paused', 'archived'];

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
-import { createStudent } from '@/api/tutortrackSupabase';
+import { createStudent } from '@/api/studydeskSupabase';
 
 const avatarColors = ['sage', 'amber', 'rose', 'sky', 'violet', 'teal', 'orange'];
 

@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabaseClient';
 
-const STUDENTS_TABLE = 'tutortrack_students';
-const SESSIONS_TABLE = 'tutortrack_sessions';
+const STUDENTS_TABLE = 'studydesk_students';
+const SESSIONS_TABLE = 'studydesk_sessions';
 
 function assertSupabase() {
   if (!supabase) {
@@ -178,7 +178,7 @@ export async function updateSession(id, payload) {
   return data;
 }
 
-export async function exportTutorTrackData() {
+export async function exportStudyDeskData() {
   const [students, sessions] = await Promise.all([
     getStudents(),
     getSessions(),
@@ -186,7 +186,7 @@ export async function exportTutorTrackData() {
 
   return {
     exported_at: new Date().toISOString(),
-    note: 'Export generated from TutorTrack. Keep this file somewhere safe.',
+    note: 'Export generated from StudyDesk. Keep this file somewhere safe.',
     students,
     sessions,
   };

@@ -59,7 +59,7 @@ function collectConfigWarnings(url, key) {
 
 const configWarnings = isConfigured ? collectConfigWarnings(supabaseUrl, supabaseAnonKey) : [];
 
-console.log('TutorTrack Supabase smoke test');
+console.log('StudyDesk Supabase smoke test');
 console.log('--------------------------------');
 console.log(`configured client: ${isConfigured ? 'yes' : 'no'}`);
 console.log(`VITE_SUPABASE_URL present: ${supabaseUrl ? 'yes' : 'no'}`);
@@ -90,7 +90,7 @@ if (sessionError) {
 }
 
 const { data, error, status } = await supabase
-  .from('tutortrack_students')
+  .from('studydesk_students')
   .select('id')
   .limit(1);
 
