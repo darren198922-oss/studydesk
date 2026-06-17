@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Bell, Download, Lock, ChevronRight } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import PageHeader from '@/components/ui/PageHeader';
@@ -8,13 +8,36 @@ import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 import { exportStudyDeskData } from '@/api/studydeskSupabase';
 
 export default function Settings() {
-  const { isConfigured, user, loading: authLoading } = useSupabaseAuth();
+  const { isConfigured, user, loading: authLoading, signOut } = useSupabaseAuth();
   const [exporting, setExporting] = useState(false);
   const [exportDone, setExportDone] = useState(false);
   const [exportError, setExportError] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
   const canUseSupabase = isConfigured && !!user;
   const fullName = user?.user_metadata?.full_name || 'Tutor';
   const email = user?.email || 'Not set';
+
+  useEffect(() => {
+    if (!user && !authLoading) {
+      setExportDone(false);
+      setExportError('');
+    }
+  }, [user, authLoading]);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    setSignOutError('');
+    setExportDone(false);
+    setExportError('');
+
+    const { error } = await signOut();
+    setSigningOut(false);
+
+    if (error) {
+      setSignOutError(error.message || 'Could not sign out.');
+    }
+  }
 
   async function handleExport() {
     if (!canUseSupabase) return;
@@ -66,25 +89,45 @@ export default function Settings() {
         <Section title="Account">
           <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl shadow-sm p-4">
             {canUseSupabase ? (
-              <div className="flex items-center gap-3">
-                <StudentAvatar name={fullName} color="sage" size="md" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground font-inter truncate">
-                    {fullName}
-                  </p>
-                  <p className="text-xs text-muted-foreground font-inter truncate mt-0.5">
-                    {email}
-                  </p>
+              <>
+                <div className="flex items-center gap-3">
+                  <StudentAvatar name={fullName} color="sage" size="md" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground font-inter truncate">
+                      {fullName}
+                    </p>
+                    <p className="text-xs text-muted-foreground font-inter truncate mt-0.5">
+                      {email}
+                    </p>
+                  </div>
                 </div>
-              </div>
+                <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-3">
+                  <p className="text-xs text-muted-foreground font-inter">
+                    Signed in with Supabase
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                    className="shrink-0 px-3 py-1.5 text-xs font-semibold font-inter text-foreground border border-border rounded-lg hover:bg-secondary transition-colors disabled:opacity-50"
+                  >
+                    {signingOut ? 'Signing out…' : 'Sign out'}
+                  </button>
+                </div>
+                {signOutError && (
+                  <p className="text-xs text-destructive font-inter mt-2">{signOutError}</p>
+                )}
+              </>
             ) : (
               <p className="text-sm text-muted-foreground font-inter">
                 Sign in with Supabase to view your account details.
               </p>
             )}
+            {canUseSupabase ? null : (
             <p className="text-xs text-muted-foreground font-inter mt-3 pt-3 border-t border-border">
               Account details are managed through your login provider.
             </p>
+            )}
           </div>
         </Section>
 
