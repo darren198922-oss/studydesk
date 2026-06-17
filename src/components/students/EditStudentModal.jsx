@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { X, Archive } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
+import { updateStudent, archiveStudent } from '@/api/tutortrackSupabase';
 
-export default function EditStudentModal({ open, onClose, student, onSaved, onArchived }) {
+export default function EditStudentModal({ open, onClose, student, onSaved, onArchived, useSupabase = false }) {
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -34,21 +35,43 @@ export default function EditStudentModal({ open, onClose, student, onSaved, onAr
     if (!form.first_name.trim()) { setError('First name is required.'); return; }
     setSaving(true);
     setError('');
-    await base44.entities.Student.update(student.id, {
+    const payload = {
       ...form,
       display_name: computedDisplayName || form.first_name,
-    });
-    setSaving(false);
-    onSaved();
-    onClose();
+    };
+
+    try {
+      if (useSupabase) {
+        await updateStudent(student.id, payload);
+      } else {
+        await base44.entities.Student.update(student.id, payload);
+      }
+      onSaved();
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Could not save changes. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleArchive() {
     setArchiving(true);
-    await base44.entities.Student.update(student.id, { status: 'archived' });
-    setArchiving(false);
-    onArchived();
-    onClose();
+    setError('');
+    try {
+      if (useSupabase) {
+        await archiveStudent(student.id);
+      } else {
+        await base44.entities.Student.update(student.id, { status: 'archived' });
+      }
+      onArchived();
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Could not archive student. Please try again.');
+      setConfirmArchive(false);
+    } finally {
+      setArchiving(false);
+    }
   }
 
   function handleClose() {
@@ -95,6 +118,7 @@ export default function EditStudentModal({ open, onClose, student, onSaved, onAr
                     Their session history will be kept, but they will no longer appear in your active student list.
                   </p>
                 </div>
+                {error && <p className="text-sm text-destructive font-inter">{error}</p>}
                 <div className="flex gap-3">
                   <button
                     onClick={() => setConfirmArchive(false)}

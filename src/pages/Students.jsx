@@ -1,31 +1,50 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, ChevronRight, Plus, UserPlus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AppShell from '@/components/layout/AppShell';
 import StudentAvatar from '@/components/ui/StudentAvatar';
 import AddStudentModal from '@/components/students/AddStudentModal';
-import { base44 } from '@/api/base44Client';
+import EditStudentModal from '@/components/students/EditStudentModal';
+import { getStudents } from '@/api/tutortrackSupabase';
+import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 
 const statusFilters = ['active', 'paused', 'archived'];
 
 export default function Students() {
+  const { isConfigured, user, loading: authLoading } = useSupabaseAuth();
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
   const [activeFilter, setActiveFilter] = useState('active');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingStudent, setEditingStudent] = useState(null);
+
+  const loadStudents = useCallback(async () => {
+    if (!isConfigured || !user) {
+      setStudents([]);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setLoadError('');
+    try {
+      const data = await getStudents();
+      setStudents(data);
+    } catch (error) {
+      setStudents([]);
+      setLoadError(error.message || 'Could not load students.');
+    } finally {
+      setLoading(false);
+    }
+  }, [isConfigured, user]);
 
   useEffect(() => {
+    if (authLoading) return;
     loadStudents();
-  }, []);
-
-  async function loadStudents() {
-    setLoading(true);
-    const data = await base44.entities.Student.list('-created_date');
-    setStudents(data);
-    setLoading(false);
-  }
+  }, [authLoading, loadStudents]);
 
   const filtered = students.filter(s => {
     const name = s.display_name || '';
@@ -38,6 +57,8 @@ export default function Students() {
   });
 
   const activeCount = students.filter(s => (s.status || 'active') === 'active').length;
+  const canUseSupabase = isConfigured && !!user;
+  const showAuthGate = !authLoading && (!isConfigured || !user);
 
   return (
     <AppShell>
@@ -49,7 +70,8 @@ export default function Students() {
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl text-sm font-semibold font-inter hover:bg-primary/90 transition-colors shadow-sm shadow-primary/20"
+          disabled={!canUseSupabase}
+          className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 rounded-xl text-sm font-semibold font-inter hover:bg-primary/90 transition-colors shadow-sm shadow-primary/20 disabled:opacity-50 disabled:pointer-events-none"
         >
           <Plus className="w-4 h-4" />
           Add student
@@ -57,6 +79,30 @@ export default function Students() {
       </div>
 
       <div className="px-6 md:px-8 py-6 max-w-4xl">
+        {showAuthGate && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+            <p className="text-sm text-amber-900 font-inter">
+              {!isConfigured
+                ? 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your local .env file.'
+                : (
+                  <>
+                    Supabase migration test: sign in on{' '}
+                    <Link to="/dev/supabase-auth" className="underline font-medium">
+                      /dev/supabase-auth
+                    </Link>{' '}
+                    first.
+                  </>
+                )}
+            </p>
+          </div>
+        )}
+
+        {loadError && (
+          <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-4 mb-6">
+            <p className="text-sm text-destructive font-inter">{loadError}</p>
+          </div>
+        )}
+
         {/* Search + filters */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
           <div className="relative flex-1">
@@ -66,7 +112,8 @@ export default function Students() {
               placeholder="Search students or subjects…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full bg-[hsl(38,22%,98%)] border border-border rounded-xl pl-9 pr-4 py-2.5 text-sm font-inter text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring/30 shadow-sm"
+              disabled={!canUseSupabase}
+              className="w-full bg-[hsl(38,22%,98%)] border border-border rounded-xl pl-9 pr-4 py-2.5 text-sm font-inter text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ring/30 shadow-sm disabled:opacity-50"
             />
           </div>
           <div className="flex gap-1.5">
@@ -74,7 +121,8 @@ export default function Students() {
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold font-inter capitalize transition-all ${
+                disabled={!canUseSupabase}
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold font-inter capitalize transition-all disabled:opacity-50 ${
                   activeFilter === filter
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'bg-secondary text-secondary-foreground hover:bg-border'
@@ -87,14 +135,14 @@ export default function Students() {
         </div>
 
         {/* Loading */}
-        {loading && (
+        {(loading || authLoading) && (
           <div className="flex justify-center py-16">
             <div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" />
           </div>
         )}
 
         {/* Empty — no students at all */}
-        {!loading && students.length === 0 && (
+        {!loading && !authLoading && canUseSupabase && students.length === 0 && (
           <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl shadow-sm p-10 text-center">
             <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
               <UserPlus className="w-5 h-5 text-primary" />
@@ -112,7 +160,7 @@ export default function Students() {
         )}
 
         {/* Student list */}
-        {!loading && students.length > 0 && (
+        {!loading && !authLoading && canUseSupabase && students.length > 0 && (
           <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl shadow-sm overflow-hidden divide-y divide-border">
             {filtered.map((student, i) => (
               <motion.div
@@ -121,8 +169,8 @@ export default function Students() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.04 }}
               >
-                <Link to={`/students/${student.id}`}>
-                  <div className="flex items-center gap-4 px-4 py-3.5 hover:bg-secondary transition-colors">
+                <div className="flex items-center gap-4 px-4 py-3.5 hover:bg-secondary transition-colors">
+                  <Link to={`/students/${student.id}`} className="flex items-center gap-4 flex-1 min-w-0">
                     <StudentAvatar name={student.display_name} color={student.avatar_color} size="md" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-foreground font-inter">{student.display_name}</p>
@@ -130,9 +178,18 @@ export default function Students() {
                         {[student.subject, student.year_group].filter(Boolean).join(' · ')}
                       </p>
                     </div>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setEditingStudent(student)}
+                    className="text-xs text-muted-foreground font-inter hover:text-foreground transition-colors px-2 py-1"
+                  >
+                    Edit
+                  </button>
+                  <Link to={`/students/${student.id}`}>
                     <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                  </div>
-                </Link>
+                  </Link>
+                </div>
               </motion.div>
             ))}
 
@@ -154,6 +211,16 @@ export default function Students() {
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
         onCreated={() => loadStudents()}
+        useSupabase
+      />
+
+      <EditStudentModal
+        open={!!editingStudent}
+        onClose={() => setEditingStudent(null)}
+        student={editingStudent}
+        onSaved={() => loadStudents()}
+        onArchived={() => loadStudents()}
+        useSupabase
       />
     </AppShell>
   );

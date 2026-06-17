@@ -20,6 +20,17 @@ async function getAuthenticatedUserId() {
   return user.id;
 }
 
+function studentWritableFields(payload) {
+  const {
+    id,
+    user_id,
+    created_at,
+    updated_at,
+    ...fields
+  } = payload ?? {};
+  return fields;
+}
+
 export async function getActiveStudents() {
   const client = assertSupabase();
   const { data, error } = await client
@@ -60,7 +71,7 @@ export async function createStudent(payload) {
   const userId = await getAuthenticatedUserId();
   const { data, error } = await client
     .from(STUDENTS_TABLE)
-    .insert({ ...payload, user_id: userId })
+    .insert({ ...studentWritableFields(payload), user_id: userId })
     .select()
     .single();
 
@@ -72,7 +83,7 @@ export async function updateStudent(id, payload) {
   const client = assertSupabase();
   const { data, error } = await client
     .from(STUDENTS_TABLE)
-    .update(payload)
+    .update(studentWritableFields(payload))
     .eq('id', id)
     .select()
     .single();

@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { base44 } from '@/api/base44Client';
+import { createStudent } from '@/api/tutortrackSupabase';
 
 const avatarColors = ['sage', 'amber', 'rose', 'sky', 'violet', 'teal', 'orange'];
 
-export default function AddStudentModal({ open, onClose, onCreated }) {
+export default function AddStudentModal({ open, onClose, onCreated, useSupabase = false }) {
   const [form, setForm] = useState({
     first_name: '',
     last_name: '',
@@ -27,14 +28,23 @@ export default function AddStudentModal({ open, onClose, onCreated }) {
     setSaving(true);
     setError('');
     const color = avatarColors[Math.floor(Math.random() * avatarColors.length)];
-    const student = await base44.entities.Student.create({
+    const payload = {
       ...form,
       display_name: displayName || form.first_name,
       avatar_color: color,
-    });
-    setSaving(false);
-    onCreated(student);
-    handleClose();
+    };
+
+    try {
+      const student = useSupabase
+        ? await createStudent(payload)
+        : await base44.entities.Student.create(payload);
+      onCreated(student);
+      handleClose();
+    } catch (err) {
+      setError(err.message || 'Could not add student. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   function handleClose() {
