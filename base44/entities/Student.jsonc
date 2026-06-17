@@ -1,0 +1,55 @@
+{
+  "name": "Student",
+  "type": "object",
+  "properties": {
+    "first_name": {
+      "type": "string",
+      "description": "Student's first name"
+    },
+    "last_name": {
+      "type": "string",
+      "description": "Student's last name"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Full name for display, auto-composed or overridden"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Subject or area being tutored"
+    },
+    "year_group": {
+      "type": "string",
+      "description": "Year group, age, or level e.g. Year 10, Age 8, A-Level"
+    },
+    "parent_name": {
+      "type": "string",
+      "description": "Parent or guardian full name"
+    },
+    "parent_email": {
+      "type": "string",
+      "description": "Parent or guardian email address"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Private tutor notes \u2014 not shared with parents"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "archived"
+      ],
+      "default": "active",
+      "description": "Current student status"
+    },
+    "avatar_color": {
+      "type": "string",
+      "description": "Avatar accent colour for UI display"
+    }
+  },
+  "required": [
+    "display_name"
+  ]
+}

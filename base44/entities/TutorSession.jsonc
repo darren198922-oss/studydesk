@@ -1,0 +1,80 @@
+{
+  "name": "TutorSession",
+  "type": "object",
+  "properties": {
+    "student_id": {
+      "type": "string",
+      "description": "Reference to Student entity"
+    },
+    "student_name": {
+      "type": "string",
+      "description": "Denormalised student display name for fast reads"
+    },
+    "session_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date and time of the session"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Subject covered in this session"
+    },
+    "topic": {
+      "type": "string",
+      "description": "Specific topic or area covered"
+    },
+    "attendance_status": {
+      "type": "string",
+      "enum": [
+        "attended",
+        "missed",
+        "cancelled"
+      ],
+      "default": "attended",
+      "description": "Whether the student attended"
+    },
+    "lesson_notes": {
+      "type": "string",
+      "description": "What was covered in the session"
+    },
+    "homework_set": {
+      "type": "string",
+      "description": "Homework or practice task assigned"
+    },
+    "progress_note": {
+      "type": "string",
+      "description": "Progress observation for this session"
+    },
+    "next_steps": {
+      "type": "string",
+      "description": "What to focus on in the next session"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "growing",
+        "solid",
+        "strong"
+      ],
+      "description": "Tutor's read of student confidence this session"
+    },
+    "private_note": {
+      "type": "string",
+      "description": "Private tutor-only note \u2014 never shared with parents"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "completed"
+      ],
+      "default": "completed",
+      "description": "Session record status"
+    }
+  },
+  "required": [
+    "student_id",
+    "session_date"
+  ]
+}

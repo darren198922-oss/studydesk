@@ -1,0 +1,41 @@
+{
+  "name": "Homework",
+  "type": "object",
+  "properties": {
+    "student_id": {
+      "type": "string",
+      "description": "Reference to Student entity"
+    },
+    "student_name": {
+      "type": "string",
+      "description": "Denormalised student name"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Reference to Session entity"
+    },
+    "description": {
+      "type": "string",
+      "description": "What the homework is"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When homework is due"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "assigned",
+        "completed",
+        "overdue",
+        "not_checked"
+      ],
+      "default": "assigned"
+    }
+  },
+  "required": [
+    "student_id",
+    "description"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Payment",
+  "type": "object",
+  "properties": {
+    "student_id": {
+      "type": "string",
+      "description": "Reference to Student entity"
+    },
+    "student_name": {
+      "type": "string",
+      "description": "Denormalised student name for display"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Payment amount in GBP"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Payment date or expected date"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Optional link to a session"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "session",
+        "package",
+        "deposit",
+        "refund"
+      ],
+      "default": "session"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "paid",
+        "unpaid",
+        "overdue"
+      ],
+      "default": "unpaid"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Payment notes, e.g. bank transfer ref"
+    }
+  },
+  "required": [
+    "student_id",
+    "amount"
+  ]
+}
