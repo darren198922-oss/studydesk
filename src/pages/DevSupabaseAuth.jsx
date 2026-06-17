@@ -158,13 +158,13 @@ export default function DevSupabaseAuth() {
           </p>
           <h1 className="text-2xl font-lora font-semibold">Supabase Auth Test</h1>
           <p className="text-sm text-muted-foreground font-inter mt-2">
-            Validate Supabase login and RLS before migrating off Base44. No service_role. No secrets shown.
+            Validate Supabase login and RLS. No service_role. No secrets shown.
           </p>
           <Link
             to="/"
             className="inline-block mt-3 text-sm text-primary font-inter hover:underline"
           >
-            ← Back to app (Base44)
+            ← Back to app
           </Link>
         </div>
 
