@@ -3,8 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
-import { AuthProvider, useAuth } from '@/lib/AuthContext';
-import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 
 // Page imports
 import Dashboard from './pages/Dashboard';
@@ -17,11 +16,12 @@ import Settings from './pages/Settings';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import DevSupabaseAuth from './pages/DevSupabaseAuth';
+import { Link } from 'react-router-dom';
 
-const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+const StudyDeskAppGate = () => {
+  const { isConfigured, user, loading } = useSupabaseAuth();
 
-  if (isLoadingPublicSettings || isLoadingAuth) {
+  if (loading) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-background">
         <div className="w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin" />
@@ -29,13 +29,34 @@ const AuthenticatedApp = () => {
     );
   }
 
-  if (authError) {
-    if (authError.type === 'user_not_registered') {
-      return <UserNotRegisteredError />;
-    } else if (authError.type === 'auth_required') {
-      navigateToLogin();
-      return null;
-    }
+  if (!isConfigured) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-background p-6">
+        <div className="max-w-md rounded-xl border border-border bg-[hsl(38,22%,98%)] p-5 text-center">
+          <p className="text-sm text-foreground font-inter">
+            Supabase is not configured. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in your local `.env` file.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-background p-6">
+        <div className="max-w-md rounded-xl border border-border bg-[hsl(38,22%,98%)] p-5 text-center">
+          <h1 className="text-lg font-lora font-semibold text-foreground mb-2">Sign in required</h1>
+          <p className="text-sm text-muted-foreground font-inter mb-4">
+            StudyDesk migration test: sign in on `/dev/supabase-auth` first.
+          </p>
+          {import.meta.env.DEV ? (
+            <Link to="/dev/supabase-auth" className="text-sm text-primary font-semibold font-inter hover:underline">
+              Open Supabase auth test →
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -45,10 +66,7 @@ const AuthenticatedApp = () => {
       <Route path="/students/:id" element={<StudentProfile />} />
       <Route path="/log-session" element={<LogSession />} />
       <Route path="/schedule" element={<Schedule />} />
-      <Route path="/payments" element={<Payments />} />
       <Route path="/settings" element={<Settings />} />
-      <Route path="/privacy" element={<Privacy />} />
-      <Route path="/terms" element={<Terms />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
@@ -56,19 +74,20 @@ const AuthenticatedApp = () => {
 
 function App() {
   return (
-    <AuthProvider>
-      <QueryClientProvider client={queryClientInstance}>
-        <Router>
-          <Routes>
-            {import.meta.env.DEV && (
-              <Route path="/dev/supabase-auth" element={<DevSupabaseAuth />} />
-            )}
-            <Route path="/*" element={<AuthenticatedApp />} />
-          </Routes>
-        </Router>
-        <Toaster />
-      </QueryClientProvider>
-    </AuthProvider>
+    <QueryClientProvider client={queryClientInstance}>
+      <Router>
+        <Routes>
+          {import.meta.env.DEV && (
+            <Route path="/dev/supabase-auth" element={<DevSupabaseAuth />} />
+          )}
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/payments" element={<Payments />} />
+          <Route path="/*" element={<StudyDeskAppGate />} />
+        </Routes>
+      </Router>
+      <Toaster />
+    </QueryClientProvider>
   );
 }
 

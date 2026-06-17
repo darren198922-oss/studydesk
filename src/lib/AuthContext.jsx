@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
 import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
 
+// Legacy Base44 auth context kept for compatibility while Supabase gating is active in App.jsx.
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
