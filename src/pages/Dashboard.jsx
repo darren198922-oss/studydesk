@@ -1,52 +1,88 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { format, parseISO, isToday } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { Plus, UserPlus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import AppShell from '@/components/layout/AppShell';
 import StudentAvatar from '@/components/ui/StudentAvatar';
 import ConfidenceBadge from '@/components/ui/ConfidenceBadge';
 import AddStudentModal from '@/components/students/AddStudentModal';
-import { base44 } from '@/api/base44Client';
-import { useAuth } from '@/lib/AuthContext';
+import {
+  getActiveStudentCount,
+  getSessionCount,
+  getRecentSessions,
+  getActiveStudents,
+} from '@/api/studydeskSupabase';
+import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 
 export default function Dashboard() {
-  const { user } = useAuth();
-  const [students, setStudents] = useState([]);
+  const { isConfigured, user, loading: authLoading } = useSupabaseAuth();
+  const [activeStudents, setActiveStudents] = useState([]);
   const [recentSessions, setRecentSessions] = useState([]);
+  const [activeStudentCount, setActiveStudentCount] = useState(0);
   const [totalSessionCount, setTotalSessionCount] = useState(0);
-  const [sessionsAtCap, setSessionsAtCap] = useState(false);
-  const [studentsAtCap, setStudentsAtCap] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  const canUseSupabase = isConfigured && !!user;
+  const showAuthGate = !authLoading && (!isConfigured || !user);
 
-  async function loadData() {
+  const loadData = useCallback(async () => {
+    if (!isConfigured || !user) {
+      setActiveStudents([]);
+      setRecentSessions([]);
+      setActiveStudentCount(0);
+      setTotalSessionCount(0);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
-    // Fetch enough sessions for both the count stat and the recent list.
-    // Base44 has no server-side count — we fetch up to SESSION_CAP and flag if we hit it.
-    const SESSION_CAP = 500;
-    const STUDENT_CAP = 500;
-    const [allStudents, allSessions] = await Promise.all([
-      base44.entities.Student.list('-created_date', STUDENT_CAP),
-      base44.entities.TutorSession.list('-session_date', SESSION_CAP),
-    ]);
-    setStudents(allStudents);
-    setSessionsAtCap(allSessions.length >= SESSION_CAP);
-    setStudentsAtCap(allStudents.length >= STUDENT_CAP);
-    setTotalSessionCount(allSessions.length);
-    setRecentSessions(allSessions.slice(0, 5));
-    setLoading(false);
-  }
+    setLoadError('');
+    try {
+      const [activeCount, sessionCount, recent, activeList] = await Promise.all([
+        getActiveStudentCount(),
+        getSessionCount(),
+        getRecentSessions(5),
+        getActiveStudents(),
+      ]);
+      setActiveStudentCount(activeCount);
+      setTotalSessionCount(sessionCount);
+      setRecentSessions(recent);
+      setActiveStudents(activeList);
+    } catch (error) {
+      setActiveStudents([]);
+      setRecentSessions([]);
+      setActiveStudentCount(0);
+      setTotalSessionCount(0);
+      setLoadError(error.message || 'Could not load dashboard.');
+    } finally {
+      setLoading(false);
+    }
+  }, [isConfigured, user]);
 
-  const activeStudents = students.filter(s => (s.status || 'active') === 'active');
-  const activeStudentDisplay = studentsAtCap ? '500+' : activeStudents.length;
-  const sessionCountDisplay = sessionsAtCap ? '500+' : totalSessionCount;
-  const firstName = user?.full_name?.split(' ')[0] || 'there';
-  const hasStudents = students.length > 0;
+  useEffect(() => {
+    if (authLoading) return;
+    loadData();
+  }, [authLoading, loadData]);
+
+  useEffect(() => {
+    if (!user && !authLoading) {
+      setActiveStudents([]);
+      setRecentSessions([]);
+      setActiveStudentCount(0);
+      setTotalSessionCount(0);
+      setShowAddModal(false);
+      setLoadError('');
+    }
+  }, [user, authLoading]);
+
+  const firstName =
+    user?.user_metadata?.full_name?.split(' ')[0] ||
+    user?.email?.split('@')[0] ||
+    'there';
+  const hasActiveStudents = activeStudentCount > 0;
 
   return (
     <AppShell>
@@ -56,17 +92,41 @@ export default function Dashboard() {
           {format(new Date(), 'EEEE, d MMMM yyyy')}
         </p>
         <h1 className="text-2xl md:text-3xl font-lora font-semibold text-foreground leading-tight">
-          Good {getTimeOfDay()}, {firstName}
+          Good {getTimeOfDay()}, {canUseSupabase ? firstName : 'there'}
         </h1>
       </div>
 
       <div className="px-6 md:px-8 py-7 md:py-8">
 
-        {loading ? (
+        {showAuthGate && (
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 max-w-lg">
+            <p className="text-sm text-amber-900 font-inter">
+              {!isConfigured
+                ? 'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your local .env file.'
+                : (
+                  <>
+                    StudyDesk migration test: sign in on{' '}
+                    <Link to="/dev/supabase-auth" className="underline font-medium">
+                      /dev/supabase-auth
+                    </Link>{' '}
+                    first.
+                  </>
+                )}
+            </p>
+          </div>
+        )}
+
+        {loadError && canUseSupabase && (
+          <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-4 mb-6 max-w-lg">
+            <p className="text-sm text-destructive font-inter">{loadError}</p>
+          </div>
+        )}
+
+        {(loading || authLoading) && canUseSupabase ? (
           <div className="flex justify-center py-16">
             <div className="w-5 h-5 border-2 border-border border-t-primary rounded-full animate-spin" />
           </div>
-        ) : !hasStudents ? (
+        ) : canUseSupabase && !hasActiveStudents ? (
           /* ── Onboarding empty state ── */
           <div className="max-w-lg">
             <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl overflow-hidden shadow-sm">
@@ -75,7 +135,7 @@ export default function Dashboard() {
                 <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   <UserPlus className="w-5 h-5 text-primary" />
                 </div>
-                <h2 className="text-lg font-lora font-semibold text-foreground mb-2">Welcome to TutorTrack</h2>
+                <h2 className="text-lg font-lora font-semibold text-foreground mb-2">Welcome to StudyDesk</h2>
                 <p className="text-sm text-muted-foreground font-inter mb-6 leading-relaxed">
                   Start by adding your first student, then log sessions after each lesson to build a record of your tutoring work.
                 </p>
@@ -89,7 +149,7 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-        ) : (
+        ) : canUseSupabase ? (
           /* ── Main dashboard layout ── */
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 md:gap-10 max-w-5xl">
 
@@ -100,12 +160,12 @@ export default function Dashboard() {
               <div className="grid grid-cols-2 gap-3">
                 <StatCard
                   label="Active students"
-                  value={activeStudentDisplay}
+                  value={activeStudentCount}
                   href="/students"
                 />
                 <StatCard
                   label="Sessions logged"
-                  value={sessionCountDisplay}
+                  value={totalSessionCount}
                   href="/schedule"
                   cta="View history"
                 />
@@ -124,7 +184,7 @@ export default function Dashboard() {
                 ) : (
                   <div className="space-y-2">
                     {recentSessions.map((session, i) => {
-                      const student = students.find(s => s.id === session.student_id);
+                      const student = activeStudents.find(s => s.id === session.student_id);
                       return (
                         <motion.div
                           key={session.id}
@@ -192,7 +252,7 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
-        )}
+        ) : null}
 
         {/* Footer */}
         <div className="mt-10 pt-6 border-t border-border flex flex-wrap gap-4 justify-center">
@@ -206,6 +266,7 @@ export default function Dashboard() {
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
         onCreated={() => loadData()}
+        useSupabase
       />
     </AppShell>
   );
