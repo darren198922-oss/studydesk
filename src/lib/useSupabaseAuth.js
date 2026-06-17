@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabaseClient';
 
 export function useSupabaseAuth() {
@@ -35,11 +35,19 @@ export function useSupabaseAuth() {
     };
   }, []);
 
+  const signOut = useCallback(async () => {
+    if (!supabase) {
+      return { error: new Error('Supabase is not configured') };
+    }
+    return supabase.auth.signOut();
+  }, []);
+
   return {
     isConfigured: isSupabaseConfigured,
     session,
     user,
     loading,
     supabase,
+    signOut,
   };
 }

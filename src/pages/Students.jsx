@@ -12,7 +12,7 @@ import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 const statusFilters = ['active', 'paused', 'archived'];
 
 export default function Students() {
-  const { isConfigured, user, loading: authLoading } = useSupabaseAuth();
+  const { isConfigured, user, loading: authLoading, signOut } = useSupabaseAuth();
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -20,6 +20,8 @@ export default function Students() {
   const [activeFilter, setActiveFilter] = useState('active');
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
 
   const loadStudents = useCallback(async () => {
     if (!isConfigured || !user) {
@@ -45,6 +47,33 @@ export default function Students() {
     if (authLoading) return;
     loadStudents();
   }, [authLoading, loadStudents]);
+
+  useEffect(() => {
+    if (!user && !authLoading) {
+      setStudents([]);
+      setSearch('');
+      setActiveFilter('active');
+      setEditingStudent(null);
+      setShowAddModal(false);
+      setLoadError('');
+    }
+  }, [user, authLoading]);
+
+  async function handleSupabaseSignOut() {
+    setSigningOut(true);
+    setSignOutError('');
+    setStudents([]);
+    setEditingStudent(null);
+    setShowAddModal(false);
+    setLoadError('');
+
+    const { error } = await signOut();
+    setSigningOut(false);
+
+    if (error) {
+      setSignOutError(error.message || 'Could not sign out.');
+    }
+  }
 
   const filtered = students.filter(s => {
     const name = s.display_name || '';
@@ -77,6 +106,28 @@ export default function Students() {
           Add student
         </button>
       </div>
+
+      {canUseSupabase && (
+        <div className="px-6 md:px-8 pt-4">
+          <div className="max-w-4xl flex items-center justify-between gap-3 bg-secondary/50 border border-border rounded-xl px-4 py-2.5">
+            <p className="text-xs text-muted-foreground font-inter truncate">
+              StudyDesk pilot · signed in as{' '}
+              <span className="text-foreground font-medium">{user.email}</span>
+            </p>
+            <button
+              type="button"
+              onClick={handleSupabaseSignOut}
+              disabled={signingOut}
+              className="shrink-0 px-3 py-1.5 text-xs font-semibold font-inter text-foreground border border-border rounded-lg hover:bg-secondary transition-colors disabled:opacity-50"
+            >
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
+          {signOutError && (
+            <p className="text-xs text-destructive font-inter mt-2">{signOutError}</p>
+          )}
+        </div>
+      )}
 
       <div className="px-6 md:px-8 py-6 max-w-4xl">
         {showAuthGate && (
