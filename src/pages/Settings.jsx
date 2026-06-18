@@ -1,17 +1,25 @@
 import { useState, useEffect } from 'react';
-import { Bell, Download, Lock, ChevronRight } from 'lucide-react';
+import { Bell, Download, FileText, Lock, ChevronRight } from 'lucide-react';
 import AppShell from '@/components/layout/AppShell';
 import PageHeader from '@/components/ui/PageHeader';
 import StudentAvatar from '@/components/ui/StudentAvatar';
 import { Link } from 'react-router-dom';
 import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 import { exportStudyDeskData } from '@/api/studydeskSupabase';
+import { downloadJsonFile } from '@/lib/downloadJsonFile';
+import { downloadHtmlFile } from '@/lib/downloadHtmlFile';
+import { buildStudyDeskReportHtml } from '@/lib/buildStudyDeskReportHtml';
 
 export default function Settings() {
   const { isConfigured, user, loading: authLoading, signOut } = useSupabaseAuth();
   const [exporting, setExporting] = useState(false);
   const [exportDone, setExportDone] = useState(false);
   const [exportError, setExportError] = useState('');
+  const [lastExportJson, setLastExportJson] = useState('');
+  const [copyDone, setCopyDone] = useState(false);
+  const [reportExporting, setReportExporting] = useState(false);
+  const [reportDone, setReportDone] = useState(false);
+  const [reportExportError, setReportExportError] = useState('');
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const canUseSupabase = isConfigured && !!user;
@@ -22,6 +30,10 @@ export default function Settings() {
     if (!user && !authLoading) {
       setExportDone(false);
       setExportError('');
+      setLastExportJson('');
+      setCopyDone(false);
+      setReportDone(false);
+      setReportExportError('');
     }
   }, [user, authLoading]);
 
@@ -30,6 +42,10 @@ export default function Settings() {
     setSignOutError('');
     setExportDone(false);
     setExportError('');
+    setLastExportJson('');
+    setCopyDone(false);
+    setReportDone(false);
+    setReportExportError('');
 
     const { error } = await signOut();
     setSigningOut(false);
@@ -46,19 +62,46 @@ export default function Settings() {
     setExportError('');
     try {
       const payload = await exportStudyDeskData();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'studydesk-export.json';
-      a.click();
-      URL.revokeObjectURL(url);
+      const json = downloadJsonFile('studydesk-export.json', payload);
+      setLastExportJson(json);
       setExportDone(true);
-      setTimeout(() => setExportDone(false), 3000);
+      setCopyDone(false);
+      setTimeout(() => setExportDone(false), 8000);
     } catch (error) {
       setExportError(error.message || 'Could not export data.');
     } finally {
       setExporting(false);
+    }
+  }
+
+  async function handleReportExport() {
+    if (!canUseSupabase) return;
+    setReportExporting(true);
+    setReportDone(false);
+    setReportExportError('');
+    try {
+      const payload = await exportStudyDeskData();
+      const html = buildStudyDeskReportHtml({ payload, tutorEmail: email });
+      downloadHtmlFile('studydesk-report.html', html);
+      setReportDone(true);
+      setTimeout(() => setReportDone(false), 8000);
+    } catch (error) {
+      setReportExportError(error.message || 'Could not create report.');
+    } finally {
+      setReportExporting(false);
+    }
+  }
+
+  async function handleCopyExport() {
+    if (!lastExportJson) return;
+    setCopyDone(false);
+    setExportError('');
+    try {
+      await navigator.clipboard.writeText(lastExportJson);
+      setCopyDone(true);
+      setTimeout(() => setCopyDone(false), 3000);
+    } catch {
+      setExportError('Could not copy to clipboard. Use the downloaded file instead.');
     }
   }
 
@@ -155,12 +198,71 @@ export default function Settings() {
                         : 'Export my data'}
                 </p>
                 <p className="text-xs text-muted-foreground font-inter mt-0.5">
-                  Downloads students &amp; sessions as studydesk-export.json to your device
+                  Downloads all your StudyDesk records, including archived students, as a backup file
                 </p>
               </div>
             </button>
             {exportError && (
               <p className="text-sm text-destructive font-inter p-4">{exportError}</p>
+            )}
+            {exportDone && (
+              <div className="p-4 space-y-2 border-t border-border bg-green-50/50">
+                <p className="text-sm text-green-800 font-inter">
+                  Downloaded studydesk-export.json
+                </p>
+                <p className="text-xs text-muted-foreground font-inter">
+                  If the file does not open automatically, open it with TextEdit, VS Code, or your browser.
+                </p>
+              </div>
+            )}
+            {lastExportJson && canUseSupabase && (
+              <div className="p-4 border-t border-border">
+                <button
+                  type="button"
+                  onClick={handleCopyExport}
+                  className="text-sm font-medium text-primary font-inter hover:underline"
+                >
+                  {copyDone ? 'Copied to clipboard ✓' : 'Copy export JSON'}
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleReportExport}
+              disabled={reportExporting || !canUseSupabase}
+              className="w-full flex items-center gap-3 p-4 hover:bg-secondary transition-colors text-left disabled:opacity-60"
+            >
+              <div className="w-8 h-8 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0">
+                <FileText className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground font-inter">
+                  {!canUseSupabase
+                    ? 'Sign in required for report'
+                    : reportExporting
+                      ? 'Preparing report…'
+                      : reportDone
+                        ? 'Downloaded ✓'
+                        : 'Download readable report'}
+                </p>
+                <p className="text-xs text-muted-foreground font-inter mt-0.5">
+                  Creates a printable StudyDesk summary of your students and sessions, including archived students
+                </p>
+              </div>
+            </button>
+            {reportExportError && (
+              <p className="text-sm text-destructive font-inter px-4 pb-4">{reportExportError}</p>
+            )}
+            {reportDone && (
+              <div className="px-4 pb-4 space-y-2 border-t border-border bg-green-50/50">
+                <p className="text-sm text-green-800 font-inter pt-4">
+                  Downloaded studydesk-report.html
+                </p>
+                <p className="text-xs text-muted-foreground font-inter">
+                  Open the file in your browser. Use Print → Save as PDF if you need a PDF copy.
+                </p>
+              </div>
             )}
 
             {/* Privacy link */}

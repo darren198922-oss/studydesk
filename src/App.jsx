@@ -63,6 +63,11 @@ const StudyDeskAppGate = () => {
               </Link>
             </p>
           ) : null}
+          <div className="mt-6 pt-4 border-t border-border flex flex-wrap justify-center gap-4 text-xs text-muted-foreground font-inter">
+            <Link to="/privacy" className="hover:text-foreground underline">Privacy</Link>
+            <Link to="/terms" className="hover:text-foreground underline">Terms</Link>
+            <Link to="/payments" className="hover:text-foreground underline">Billing</Link>
+          </div>
         </div>
       </div>
     );

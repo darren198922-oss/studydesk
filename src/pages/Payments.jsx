@@ -1,13 +1,15 @@
-import AppShell from '@/components/layout/AppShell';
-import PageHeader from '@/components/ui/PageHeader';
+import PublicShell from '@/components/layout/PublicShell';
 import { Link } from 'react-router-dom';
 
 export default function Payments() {
   return (
-    <AppShell>
-      <PageHeader title="Billing" subtitle="Early access — no charges active" />
+    <PublicShell>
+      <div className="px-6 md:px-8 pt-8 md:pt-10 pb-5 border-b border-border">
+        <h1 className="text-2xl md:text-3xl font-lora font-semibold text-foreground">Billing</h1>
+        <p className="text-sm text-muted-foreground font-inter mt-0.5">Early access — no charges active</p>
+      </div>
 
-      <div className="px-6 md:px-8 py-7 max-w-2xl space-y-5">
+      <div className="px-6 md:px-8 py-7 space-y-5">
 
         {/* Early access notice */}
         <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl overflow-hidden shadow-sm">
@@ -59,7 +61,7 @@ export default function Payments() {
           <a href="mailto:hello@nfdlogicsystems.co.uk" className="text-xs text-muted-foreground font-inter hover:text-foreground transition-colors">Contact</a>
         </div>
       </div>
-    </AppShell>
+    </PublicShell>
   );
 }
 

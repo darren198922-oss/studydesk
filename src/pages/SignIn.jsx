@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
 
 export default function SignIn() {
@@ -9,6 +10,7 @@ export default function SignIn() {
   const [authError, setAuthError] = useState('');
   const [authPending, setAuthPending] = useState(false);
   const [signOutPending, setSignOutPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   async function handleSignIn(event) {
     event.preventDefault();
@@ -118,17 +120,35 @@ export default function SignIn() {
                 className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm font-inter"
               />
             </div>
-            <div>
+            <div className="relative">
               <label htmlFor="signin-password" className="sr-only">Password</label>
               <input
                 id="signin-password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm font-inter"
+                className="w-full bg-background border border-border rounded-xl px-3 py-2.5 pr-16 text-sm font-inter"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-muted-foreground font-inter hover:text-foreground rounded-md"
+              >
+                {showPassword ? (
+                  <>
+                    <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Hide</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Show</span>
+                  </>
+                )}
+              </button>
             </div>
             <button
               type="submit"
@@ -150,6 +170,12 @@ export default function SignIn() {
             hello@nfdlogicsystems.co.uk
           </a>
         </p>
+
+        <div className="flex flex-wrap justify-center gap-4 text-xs text-muted-foreground font-inter">
+          <Link to="/privacy" className="hover:text-foreground underline">Privacy</Link>
+          <Link to="/terms" className="hover:text-foreground underline">Terms</Link>
+          <Link to="/payments" className="hover:text-foreground underline">Billing</Link>
+        </div>
 
         {import.meta.env.DEV && (
           <p className="text-center text-xs text-muted-foreground font-inter">

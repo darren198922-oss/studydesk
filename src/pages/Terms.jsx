@@ -1,13 +1,12 @@
-import AppShell from '@/components/layout/AppShell';
-import { ArrowLeft } from 'lucide-react';
+import PublicShell from '@/components/layout/PublicShell';
 import { Link } from 'react-router-dom';
 
 export default function Terms() {
   return (
-    <AppShell>
+    <PublicShell>
       <div className="px-6 md:px-8 pt-8 md:pt-10 pb-5 border-b border-border">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-muted-foreground text-sm font-inter mb-4 hover:text-foreground transition-colors">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back
+        <Link to="/signin" className="inline-flex items-center gap-1.5 text-muted-foreground text-sm font-inter mb-4 hover:text-foreground transition-colors">
+          ← Back to sign in
         </Link>
         <h1 className="text-2xl md:text-3xl font-lora font-semibold text-foreground">Terms of Use</h1>
         <p className="text-sm text-muted-foreground font-inter mt-0.5">Last updated: June 2026</p>
@@ -32,7 +31,7 @@ export default function Terms() {
           StudyDesk is a tutor admin support tool. It does not replace safeguarding, legal, or professional responsibilities.
         </div>
       </div>
-    </AppShell>
+    </PublicShell>
   );
 }
 

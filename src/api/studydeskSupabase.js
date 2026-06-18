@@ -199,9 +199,10 @@ export async function exportStudyDeskData() {
   ]);
 
   return {
+    app: 'StudyDesk',
     exported_at: new Date().toISOString(),
-    note: 'Export generated from StudyDesk. Keep this file somewhere safe.',
-    students,
-    sessions,
+    students: students ?? [],
+    sessions: sessions ?? [],
+    note: 'This export contains all StudyDesk records visible to the signed-in tutor account, including archived students.',
   };
 }

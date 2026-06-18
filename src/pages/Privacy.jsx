@@ -1,13 +1,12 @@
-import AppShell from '@/components/layout/AppShell';
-import { ArrowLeft } from 'lucide-react';
+import PublicShell from '@/components/layout/PublicShell';
 import { Link } from 'react-router-dom';
 
 export default function Privacy() {
   return (
-    <AppShell>
+    <PublicShell>
       <div className="px-6 md:px-8 pt-8 md:pt-10 pb-5 border-b border-border">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-muted-foreground text-sm font-inter mb-4 hover:text-foreground transition-colors">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back
+        <Link to="/signin" className="inline-flex items-center gap-1.5 text-muted-foreground text-sm font-inter mb-4 hover:text-foreground transition-colors">
+          ← Back to sign in
         </Link>
         <h1 className="text-2xl md:text-3xl font-lora font-semibold text-foreground">Privacy Policy</h1>
         <p className="text-sm text-muted-foreground font-inter mt-0.5">Last updated: June 2026</p>
@@ -35,7 +34,7 @@ export default function Privacy() {
           StudyDesk does not replace safeguarding, legal, or professional responsibilities. The tutor remains responsible for their own records and professional conduct.
         </div>
       </div>
-    </AppShell>
+    </PublicShell>
   );
 }
 
