@@ -12,6 +12,20 @@ function formatText(value, fallback = '—') {
   return escapeHtml(text);
 }
 
+function formatLabel(value) {
+  if (value == null || value === '') return '—';
+  const normalized = String(value)
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+  if (!normalized) return '—';
+  const titled = normalized
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+  return escapeHtml(titled);
+}
+
 function formatDateTime(value) {
   if (!value) return '—';
   try {
@@ -49,7 +63,7 @@ function renderStudent(student) {
       <table class="fields">
         ${fieldRow('Subject', formatText(student.subject))}
         ${fieldRow('Year group', formatText(student.year_group))}
-        ${fieldRow('Status', formatText(student.status))}
+        ${fieldRow('Status', formatLabel(student.status))}
         ${fieldRow('Parent name', formatText(student.parent_name))}
         ${fieldRow('Parent email', formatText(student.parent_email))}
         ${multilineField('Notes', student.notes)}
@@ -75,9 +89,9 @@ function renderSession(session) {
       <h3>${formatText(session.student_name, 'Unknown student')} · ${formatDateTime(session.session_date)}</h3>
       <table class="fields">
         ${fieldRow('Subject', formatText(session.subject))}
-        ${fieldRow('Attendance', formatText(session.attendance_status))}
-        ${fieldRow('Confidence', formatText(session.confidence))}
-        ${fieldRow('Status', formatText(session.status))}
+        ${fieldRow('Attendance', formatLabel(session.attendance_status))}
+        ${fieldRow('Confidence', formatLabel(session.confidence))}
+        ${fieldRow('Status', formatLabel(session.status))}
         ${multilineField('Lesson notes', session.lesson_notes)}
         ${multilineField('Homework set', session.homework_set)}
         ${multilineField('Progress note', session.progress_note)}
