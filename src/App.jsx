@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
@@ -15,10 +16,31 @@ import Payments from './pages/Payments';
 import Settings from './pages/Settings';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
-import DevSupabaseAuth from './pages/DevSupabaseAuth';
 import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
 import { Link } from 'react-router-dom';
+
+const devSupabaseAuthRoute = import.meta.env.DEV
+  ? (() => {
+      const DevSupabaseAuth = lazy(() => import('./pages/DevSupabaseAuth'));
+      return (
+        <Route
+          path="/dev/supabase-auth"
+          element={(
+            <Suspense
+              fallback={(
+                <div className="min-h-screen bg-background flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-border border-t-primary rounded-full animate-spin" />
+                </div>
+              )}
+            >
+              <DevSupabaseAuth />
+            </Suspense>
+          )}
+        />
+      );
+    })()
+  : null;
 
 const StudyDeskAppGate = () => {
   const { isConfigured, user, loading } = useSupabaseAuth();
@@ -92,9 +114,7 @@ function App() {
     <QueryClientProvider client={queryClientInstance}>
       <Router>
         <Routes>
-          {import.meta.env.DEV && (
-            <Route path="/dev/supabase-auth" element={<DevSupabaseAuth />} />
-          )}
+          {devSupabaseAuthRoute}
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/privacy" element={<Privacy />} />

@@ -43,14 +43,6 @@ export default function DevSupabaseAuth() {
   const [insertResult, setInsertResult] = useState(null);
   const [insertPending, setInsertPending] = useState(false);
 
-  if (!import.meta.env.DEV) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <p className="text-sm text-muted-foreground font-inter">Not available in production builds.</p>
-      </div>
-    );
-  }
-
   async function handleSignIn(event) {
     event.preventDefault();
     if (!supabase) return;
