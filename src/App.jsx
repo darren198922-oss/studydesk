@@ -17,6 +17,7 @@ import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import DevSupabaseAuth from './pages/DevSupabaseAuth';
 import SignIn from './pages/SignIn';
+import SignUp from './pages/SignUp';
 import { Link } from 'react-router-dom';
 
 const StudyDeskAppGate = () => {
@@ -95,6 +96,7 @@ function App() {
             <Route path="/dev/supabase-auth" element={<DevSupabaseAuth />} />
           )}
           <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/payments" element={<Payments />} />

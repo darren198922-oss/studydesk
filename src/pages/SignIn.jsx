@@ -164,6 +164,13 @@ export default function SignIn() {
           )}
         </section>
 
+        <p className="text-center text-sm text-muted-foreground font-inter">
+          New to StudyDesk?{' '}
+          <Link to="/signup" className="text-primary font-medium hover:underline">
+            Create an account
+          </Link>
+        </p>
+
         <p className="text-center text-xs text-muted-foreground font-inter">
           Need help?{' '}
           <a href="mailto:hello@nfdlogicsystems.co.uk" className="text-primary hover:underline">
