@@ -150,6 +150,11 @@ export default function SignIn() {
                 )}
               </button>
             </div>
+            <p className="text-right">
+              <Link to="/forgot-password" className="text-xs text-primary font-inter hover:underline">
+                Forgot your password?
+              </Link>
+            </p>
             <button
               type="submit"
               disabled={authPending || !email || !password}
