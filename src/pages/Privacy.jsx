@@ -30,6 +30,9 @@ export default function Privacy() {
         <Section title="Contact">
           <p>Questions about your data: <a href="mailto:hello@nfdlogicsystems.co.uk" className="text-primary underline">hello@nfdlogicsystems.co.uk</a></p>
         </Section>
+        <Section title="Ownership">
+          <p>StudyDesk is owned and operated by NFD Logic Systems.</p>
+        </Section>
         <div className="text-xs text-muted-foreground font-inter pt-4 border-t border-border">
           StudyDesk does not replace safeguarding, legal, or professional responsibilities. The tutor remains responsible for their own records and professional conduct.
         </div>

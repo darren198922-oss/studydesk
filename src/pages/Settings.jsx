@@ -306,10 +306,6 @@ export default function Settings() {
           <Link to="/payments" className="text-xs text-muted-foreground font-inter hover:text-foreground transition-colors">Billing</Link>
           <a href="mailto:hello@nfdlogicsystems.co.uk" className="text-xs text-muted-foreground font-inter hover:text-foreground transition-colors">Contact</a>
         </div>
-
-        <p className="text-center text-xs text-muted-foreground font-inter pb-2">
-          StudyDesk · Built for independent tutors
-        </p>
       </div>
     </AppShell>
   );

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import StudyDeskFooter from './StudyDeskFooter';
 
 export default function PublicShell({ children }) {
   return (
@@ -28,6 +29,7 @@ export default function PublicShell({ children }) {
           <Link to="/payments" className="hover:text-foreground transition-colors">Billing</Link>
           <a href="mailto:hello@nfdlogicsystems.co.uk" className="hover:text-foreground transition-colors">Contact</a>
         </div>
+        <StudyDeskFooter className="pt-0 pb-5" />
       </footer>
     </div>
   );

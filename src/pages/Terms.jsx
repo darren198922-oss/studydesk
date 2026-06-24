@@ -27,6 +27,9 @@ export default function Terms() {
         <Section title="Contact">
           <p>Questions or concerns: <a href="mailto:hello@nfdlogicsystems.co.uk" className="text-primary underline">hello@nfdlogicsystems.co.uk</a></p>
         </Section>
+        <Section title="Ownership">
+          <p>StudyDesk is owned and operated by NFD Logic Systems.</p>
+        </Section>
         <div className="text-xs text-muted-foreground font-inter pt-4 border-t border-border">
           StudyDesk is a tutor admin support tool. It does not replace safeguarding, legal, or professional responsibilities.
         </div>

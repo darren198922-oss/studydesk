@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
+import StudyDeskFooter from '@/components/layout/StudyDeskFooter';
 
 export default function SignIn() {
   const { isConfigured, session, user, loading, supabase, signOut } = useSupabaseAuth();
@@ -57,41 +58,44 @@ export default function SignIn() {
 
   if (session && user) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-6 text-center">
-          <div>
-            <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
-            <p className="text-sm text-muted-foreground font-inter mt-2">
-              You are signed in{user.email ? ` as ${user.email}` : ''}.
-            </p>
-          </div>
-          <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl p-5 space-y-3">
-            <Link
-              to="/"
-              className="inline-block w-full px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
-            >
-              Go to Dashboard
-            </Link>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={signOutPending}
-              className="w-full px-4 py-2 border border-border rounded-xl text-sm font-inter disabled:opacity-50"
-            >
-              {signOutPending ? 'Signing out…' : 'Sign out'}
-            </button>
-            {authError && (
-              <p className="text-sm text-destructive font-inter" role="alert">{authError}</p>
+      <div className="min-h-screen bg-background text-foreground flex flex-col p-6">
+        <div className="flex-1 flex items-center justify-center">
+          <div className="w-full max-w-md space-y-6 text-center">
+            <div>
+              <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
+              <p className="text-sm text-muted-foreground font-inter mt-2">
+                You are signed in{user.email ? ` as ${user.email}` : ''}.
+              </p>
+            </div>
+            <div className="bg-[hsl(38,22%,98%)] border border-border rounded-xl p-5 space-y-3">
+              <Link
+                to="/"
+                className="inline-block w-full px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
+              >
+                Go to Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signOutPending}
+                className="w-full px-4 py-2 border border-border rounded-xl text-sm font-inter disabled:opacity-50"
+              >
+                {signOutPending ? 'Signing out…' : 'Sign out'}
+              </button>
+              {authError && (
+                <p className="text-sm text-destructive font-inter" role="alert">{authError}</p>
+              )}
+            </div>
+            {import.meta.env.DEV && (
+              <p className="text-xs text-muted-foreground font-inter">
+                <Link to="/dev/supabase-auth" className="hover:text-foreground underline">
+                  Developer auth test
+                </Link>
+              </p>
             )}
           </div>
-          {import.meta.env.DEV && (
-            <p className="text-xs text-muted-foreground font-inter">
-              <Link to="/dev/supabase-auth" className="hover:text-foreground underline">
-                Developer auth test
-              </Link>
-            </p>
-          )}
         </div>
+        <StudyDeskFooter />
       </div>
     );
   }
@@ -196,6 +200,8 @@ export default function SignIn() {
             </Link>
           </p>
         )}
+
+        <StudyDeskFooter />
       </div>
     </div>
   );

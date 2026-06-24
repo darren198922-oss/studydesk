@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
+import StudyDeskFooter from '@/components/layout/StudyDeskFooter';
 
 function PasswordField({ id, label, value, onChange, autoComplete, showPassword }) {
   return (
@@ -95,47 +96,53 @@ export default function ResetPassword() {
 
   if (updated) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-6 text-center">
-          <div>
-            <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
-            <p className="text-sm text-muted-foreground font-inter mt-2">
-              Password updated. You can now sign in.
-            </p>
+      <div className="min-h-screen bg-background text-foreground flex flex-col p-6">
+        <div className="flex-1 flex items-center justify-center">
+          <div className="w-full max-w-md space-y-6 text-center">
+            <div>
+              <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
+              <p className="text-sm text-muted-foreground font-inter mt-2">
+                Password updated. You can now sign in.
+              </p>
+            </div>
+            <Link
+              to="/signin"
+              className="inline-block px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
+            >
+              Sign in
+            </Link>
           </div>
-          <Link
-            to="/signin"
-            className="inline-block px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
-          >
-            Sign in
-          </Link>
         </div>
+        <StudyDeskFooter />
       </div>
     );
   }
 
   if (!recoveryReady) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-6 text-center">
-          <div>
-            <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
-            <p className="text-sm text-muted-foreground font-inter mt-2">
-              This password reset link is invalid or has expired.
+      <div className="min-h-screen bg-background text-foreground flex flex-col p-6">
+        <div className="flex-1 flex items-center justify-center">
+          <div className="w-full max-w-md space-y-6 text-center">
+            <div>
+              <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
+              <p className="text-sm text-muted-foreground font-inter mt-2">
+                This password reset link is invalid or has expired.
+              </p>
+            </div>
+            <Link
+              to="/forgot-password"
+              className="inline-block px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
+            >
+              Request a new link
+            </Link>
+            <p className="text-sm text-muted-foreground font-inter">
+              <Link to="/signin" className="text-primary font-medium hover:underline">
+                Back to sign in
+              </Link>
             </p>
           </div>
-          <Link
-            to="/forgot-password"
-            className="inline-block px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
-          >
-            Request a new link
-          </Link>
-          <p className="text-sm text-muted-foreground font-inter">
-            <Link to="/signin" className="text-primary font-medium hover:underline">
-              Back to sign in
-            </Link>
-          </p>
         </div>
+        <StudyDeskFooter />
       </div>
     );
   }
@@ -249,6 +256,8 @@ export default function ResetPassword() {
             Back to sign in
           </Link>
         </p>
+
+        <StudyDeskFooter />
       </div>
     </div>
   );

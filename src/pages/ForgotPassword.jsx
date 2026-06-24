@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSupabaseAuth } from '@/lib/useSupabaseAuth';
+import StudyDeskFooter from '@/components/layout/StudyDeskFooter';
 
 function isValidEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -61,21 +62,24 @@ export default function ForgotPassword() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
-        <div className="w-full max-w-md space-y-6 text-center">
-          <div>
-            <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
-            <p className="text-sm text-muted-foreground font-inter mt-2">
-              If an account exists for that email, you&apos;ll receive a password reset link.
-            </p>
+      <div className="min-h-screen bg-background text-foreground flex flex-col p-6">
+        <div className="flex-1 flex items-center justify-center">
+          <div className="w-full max-w-md space-y-6 text-center">
+            <div>
+              <h1 className="text-2xl font-lora font-semibold text-foreground">StudyDesk</h1>
+              <p className="text-sm text-muted-foreground font-inter mt-2">
+                If an account exists for that email, you&apos;ll receive a password reset link.
+              </p>
+            </div>
+            <Link
+              to="/signin"
+              className="inline-block px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
+            >
+              Back to sign in
+            </Link>
           </div>
-          <Link
-            to="/signin"
-            className="inline-block px-4 py-2.5 bg-primary text-primary-foreground rounded-xl text-sm font-semibold font-inter hover:bg-primary/90"
-          >
-            Back to sign in
-          </Link>
         </div>
+        <StudyDeskFooter />
       </div>
     );
   }
@@ -129,6 +133,8 @@ export default function ForgotPassword() {
           <Link to="/terms" className="hover:text-foreground underline">Terms</Link>
           <Link to="/payments" className="hover:text-foreground underline">Billing</Link>
         </div>
+
+        <StudyDeskFooter />
       </div>
     </div>
   );
